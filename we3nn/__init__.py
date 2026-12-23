@@ -1,4 +1,4 @@
-"""Finite cyclic and dihedral equivariance with an e3nn-like API."""
+"""Planar and crystallographic finite-group equivariance with an e3nn-like API."""
 
 from . import embeddings, gspaces, nn
 from .clebsch_gordan import (
@@ -16,6 +16,7 @@ from .harmonics import (
     spherical_harmonics,
 )
 from .matrix_group import MatrixFiniteGroup
+from .point_groups import PointGroup, point_group, crystallographic_point_groups
 from .intertwiner import (
     TensorProductRepresentation,
     invariant_basis,
@@ -30,6 +31,7 @@ from .embedding import (
     O3Embedding,
     RestrictedO3Representation,
     planar_o3,
+    point_group_o3,
     restrict_o3,
     restrict_o3_irrep,
     restricted_o3_couplings,
@@ -56,6 +58,9 @@ __all__ = [
     "Irrep",
     "Irreps",
     "MatrixFiniteGroup",
+    "PointGroup",
+    "point_group",
+    "crystallographic_point_groups",
     "MissingRepresentationMetadataWarning",
     "O3Embedding",
     "PointActiv",
@@ -85,6 +90,7 @@ __all__ = [
     "gspaces",
     "nn",
     "planar_o3",
+    "point_group_o3",
     "restrict_o3",
     "restrict_o3_irrep",
     "restricted_o3_couplings",
