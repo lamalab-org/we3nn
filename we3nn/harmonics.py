@@ -27,7 +27,10 @@ def full_harmonic_bandlimit(group: FiniteGroup) -> int:
 
 
 class CircularHarmonics(nn.Module):
-    """Real angular harmonics transforming in C_n or D_n irreps.
+    """e3nn angular harmonics adapted to C_n or D_n irrep coordinates.
+
+    Numerical evaluation uses :func:`e3nn.o3.spherical_harmonics_alpha`.
+    This wrapper supplies finite-group metadata, normalization and ordering.
 
     Frequencies from zero through ``max_frequency`` are returned in ascending
     order. The default is ``floor(n / 2)`` for C_n and ``n`` for D_n. D_n
@@ -109,18 +112,25 @@ class CircularHarmonics(nn.Module):
     def forward(self, angles: torch.Tensor) -> torch.Tensor:
         if not isinstance(angles, torch.Tensor) or not angles.is_floating_point():
             raise TypeError("angles must be a floating-point torch.Tensor")
+        # e3nn orders its component-normalized Fourier basis as
+        # [sqrt(2) sin(L a), ..., sqrt(2) sin(a), 1,
+        #  sqrt(2) cos(a), ..., sqrt(2) cos(L a)].
+        alpha = o3.spherical_harmonics_alpha(self.max_frequency, angles)
         values = []
         for frequency, mode in self._layout:
             pair_scale, scalar_scale = self._scales(frequency, device=angles.device, dtype=angles.dtype)
-            phase = frequency * angles
+            cosine = alpha[..., self.max_frequency + frequency]
+            if frequency:
+                cosine = cosine / math.sqrt(2.0)
+            sine = alpha[..., self.max_frequency - frequency] / math.sqrt(2.0)
             if mode == "pair":
-                values.append(pair_scale * torch.stack((torch.cos(phase), torch.sin(phase)), dim=-1))
+                values.append(pair_scale * torch.stack((cosine, sine), dim=-1))
             elif mode == "conjugate_pair":
-                values.append(pair_scale * torch.stack((torch.cos(phase), -torch.sin(phase)), dim=-1))
+                values.append(pair_scale * torch.stack((cosine, -sine), dim=-1))
             elif mode == "cos":
-                values.append((scalar_scale * torch.cos(phase)).unsqueeze(-1))
+                values.append((scalar_scale * cosine).unsqueeze(-1))
             else:
-                values.append((scalar_scale * torch.sin(phase)).unsqueeze(-1))
+                values.append((scalar_scale * sine).unsqueeze(-1))
         return torch.cat(values, dim=-1)
 
     def from_vectors(self, vectors: torch.Tensor) -> torch.Tensor:

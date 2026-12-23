@@ -35,8 +35,8 @@ nonlinear equivariant models:
   triples;
 - `TensorProduct` and `FullyConnectedTensorProduct`, with internal, shared
   external, or per-sample external weights;
-- circular harmonics `cos(k theta), sin(k theta)`, the natural angular basis
-  for finite subgroups of O(2);
+- circular harmonics evaluated by `e3nn.o3.spherical_harmonics_alpha`,
+  adapted to finite-group ordering, normalization and representation metadata;
 - ordinary 3D spherical harmonics computed by `e3nn.o3.spherical_harmonics`
   and restricted to the C_n/D_n action which fixes the z axis.
 

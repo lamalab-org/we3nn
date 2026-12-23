@@ -5,6 +5,7 @@ import torch
 
 from we3nn import (
     CircularHarmonics,
+    DihedralGroup,
     RestrictedSphericalHarmonics,
     cyclic_group,
     dihedral_group,
@@ -152,3 +153,26 @@ def test_unknown_harmonic_basis_is_rejected():
             degrees=3,
             basis="unknown",
         )
+
+
+@pytest.mark.parametrize("group", [cyclic_group(1), cyclic_group(6), dihedral_group(1), dihedral_group(5), dihedral_group(6)])
+@pytest.mark.parametrize("normalization", ["norm", "component", "integral"])
+@pytest.mark.parametrize("shape", [(), (2, 3), (0,)])
+def test_e3nn_circular_adapter_preserves_values_and_gradients(group, normalization, shape):
+    module = CircularHarmonics(group, normalization=normalization)
+    angles = torch.randn(shape, dtype=torch.float64, requires_grad=True)
+    # Independent Fourier reference in the established finite-irrep order.
+    constant = 1 / math.sqrt(2 * math.pi) if normalization == "integral" else 1.
+    scale = {"norm": 1., "component": math.sqrt(2), "integral": 1 / math.sqrt(math.pi)}[normalization]
+    columns = [torch.cos(0 * angles) * constant]
+    for frequency in range(1, module.max_frequency + 1):
+        sign = -1 if isinstance(group, DihedralGroup) and group.n / 2 < frequency < group.n else 1
+        columns.extend((scale * torch.cos(frequency * angles), sign * scale * torch.sin(frequency * angles)))
+    expected = torch.stack(columns, dim=-1)
+    actual = module(angles)
+    torch.testing.assert_close(actual, expected, atol=1e-14, rtol=1e-14)
+    if angles.numel():
+        weights = torch.randn_like(actual)
+        actual_grad = torch.autograd.grad((actual * weights).sum(), angles)[0]
+        expected_grad = torch.autograd.grad((expected * weights).sum(), angles)[0]
+        torch.testing.assert_close(actual_grad, expected_grad, atol=1e-13, rtol=1e-13)
