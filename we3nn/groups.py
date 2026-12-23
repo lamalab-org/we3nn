@@ -174,9 +174,9 @@ class FiniteGroup(Group):
         return clebsch_gordan(left, right, output)
 
     def restrict_o3(self, o3_irrep, *, embedding=None):
-        from .embedding import planar_o3, restrict_o3
+        from .embedding import default_o3, restrict_o3
 
-        return restrict_o3(o3_irrep, embedding or planar_o3(self))
+        return restrict_o3(o3_irrep, embedding or default_o3(self))
 
 
 class CyclicGroup(FiniteGroup):
