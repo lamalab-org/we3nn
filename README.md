@@ -322,7 +322,8 @@ The **Prepare PR versions** GitHub Action prepares same-repository PRs into
 `we3nn/__init__.py`. For example, a PR against `0.5.1` gets `0.5.2`. An
 explicitly chosen higher minor or major version is preserved.
 
-The action runs when PRs open or change and whenever `main` advances. It
+The action runs after the tests workflow succeeds and whenever `main`
+advances. It
 merges current `main` into open PR branches, resolves version-number-only
 conflicts, updates the version, and requests the full CI workflow on the
 updated commit. Repeated runs are idempotent. Non-version conflicts and

@@ -94,9 +94,11 @@ def prepare_branch(repo, main_ref):
 
 
 def request_tests(branch, head):
+    # Bot pushes can create PR runs awaiting manual approval. Only an
+    # explicit dispatch satisfies this automation's CI request.
     existing = json.loads(run(
         "gh", "run", "list", "--repo", os.environ["GH_REPO"], "--workflow", "tests.yml",
-        "--commit", head, "--limit", "1", "--json", "databaseId",
+        "--event", "workflow_dispatch", "--commit", head, "--limit", "1", "--json", "databaseId",
     ).stdout)
     if not existing:
         run("gh", "workflow", "run", "tests.yml", "--repo", os.environ["GH_REPO"], "--ref", branch)
