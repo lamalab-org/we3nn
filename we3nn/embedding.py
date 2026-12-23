@@ -9,7 +9,8 @@ import torch
 from e3nn import o3
 
 from .groups import CyclicGroup, DihedralGroup, FiniteGroup, GroupElement
-from .intertwiner import intertwiner_basis
+from .point_groups import PointGroup
+from .intertwiner import intertwiner_basis, _representation_defect
 from .representations import Irrep, Representation, direct_sum
 
 
@@ -54,6 +55,23 @@ def planar_o3(group: CyclicGroup | DihedralGroup) -> O3Embedding:
     return O3Embedding(group, matrices, name=f"planar {group.name} in O3")
 
 
+@lru_cache(maxsize=None)
+def point_group_o3(group: PointGroup) -> O3Embedding:
+    """The canonical Cartesian embedding of a crystallographic point group."""
+    if not isinstance(group, PointGroup):
+        raise TypeError("point_group_o3 requires a PointGroup")
+    return O3Embedding(group, group.standard_representation, name=f"{group.name} in O3")
+
+
+def default_o3(group: FiniteGroup) -> O3Embedding:
+    """Select the native spatial action for a built-in finite group."""
+    if isinstance(group, PointGroup):
+        return point_group_o3(group)
+    if isinstance(group, (CyclicGroup, DihedralGroup)):
+        return planar_o3(group)
+    raise TypeError("supply an explicit O3Embedding for this group")
+
+
 @dataclass(frozen=True)
 class IrrepDecomposition:
     irreps: tuple[Irrep, ...]
@@ -82,10 +100,10 @@ class RestrictedO3Representation(Representation):
         )
         self._group_consistent_decomposition = None
         # e3nn 0.6's matrix-to-angle path leaves a few 1e-6 of group-law
-        # residual for reflections. C_n/D_n have complete real irrep catalogs, so
+        # residual for reflections. Built-in groups have complete real irrep catalogs, so
         # replace the noisy matrices with a numerically group-consistent
         # finite-irrep reconstruction once, at construction time.
-        if isinstance(embedding.group, (CyclicGroup, DihedralGroup)):
+        if isinstance(embedding.group, (CyclicGroup, DihedralGroup, PointGroup)):
             decomposition = self._compute_decomposition()
             change = decomposition.change_of_basis
             change_inv = torch.linalg.inv(change)
@@ -132,9 +150,13 @@ class RestrictedO3Representation(Representation):
         if change.shape != (self.size, self.size):
             raise RuntimeError("restricted representation decomposition is incomplete")
         decomposition = IrrepDecomposition(tuple(copies), change)
+        # High-degree restrictions (e.g. the full Oh band reaches l=9)
+        # amplify e3nn matrix-to-angle roundoff. Bound reconstruction against
+        # the measured group-law defect, as in the intertwiner solver.
+        tolerance = max(3e-6, 8 * _representation_defect(self))
         for element in self.group.elements:
             torch.testing.assert_close(
-                decomposition.reconstruct(element), self(element), atol=3e-6, rtol=3e-6
+                decomposition.reconstruct(element), self(element), atol=tolerance, rtol=tolerance
             )
         return decomposition
 

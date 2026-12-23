@@ -193,6 +193,32 @@ class PointGroup(MatrixFiniteGroup):
     def standard_representation(self):
         return Representation(self, "standard", 3, lambda g: self._spatial_matrices[g.value])
 
+    @cached_property
+    def full_harmonic_bandlimit(self):
+        """Smallest L whose polar spherical degrees 0..L contain every irrep."""
+        remaining = set(self.irrep_ids())
+        angles_and_parities = []
+        for matrix in self._spatial_matrices:
+            parity = round(float(torch.linalg.det(matrix)))
+            cosine = max(-1., min(1., (float(torch.trace(parity * matrix)) - 1) / 2))
+            angles_and_parities.append((math.acos(cosine), parity))
+        # Polynomial interpolation on a generic orbit of |G| points ensures
+        # degree <= |G|-1 contains the regular action and hence every irrep.
+        for degree in range(self.order()):
+            characters = [
+                parity ** degree * (2 * degree + 1 if abs(angle) < 1e-7 else
+                                    math.sin((degree + .5) * angle) / math.sin(angle / 2))
+                for angle, parity in angles_and_parities
+            ]
+            for irrep_id in tuple(remaining):
+                rep = self.irrep(*irrep_id)
+                inner = sum(c * rep.character(g) for c, g in zip(characters, self.elements))
+                if round(inner / self.order() / rep.sum_of_squares_constituents) > 0:
+                    remaining.remove(irrep_id)
+            if not remaining:
+                return degree
+        raise RuntimeError("spherical harmonics did not resolve the point-group irrep catalog")
+
 
 def point_group(symbol: str) -> PointGroup:
     """Return a cached point group; aliases share the same group identity."""
@@ -205,5 +231,5 @@ def _point_group(symbol):
 
 
 def crystallographic_point_groups() -> tuple[PointGroup, ...]:
-    """Return the point groups in crystallographic order."""
+    """Return all 32 point groups in crystallographic order."""
     return tuple(point_group(symbol) for symbol in _SYMBOLS)

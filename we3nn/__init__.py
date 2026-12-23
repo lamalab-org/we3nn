@@ -1,4 +1,4 @@
-"""Finite cyclic and dihedral equivariance with an e3nn-like API."""
+"""Planar and crystallographic finite-group equivariance with an e3nn-like API."""
 
 from . import embeddings, gspaces, nn
 from .clebsch_gordan import (
@@ -31,6 +31,7 @@ from .embedding import (
     O3Embedding,
     RestrictedO3Representation,
     planar_o3,
+    point_group_o3,
     restrict_o3,
     restrict_o3_irrep,
     restricted_o3_couplings,
@@ -89,6 +90,7 @@ __all__ = [
     "gspaces",
     "nn",
     "planar_o3",
+    "point_group_o3",
     "restrict_o3",
     "restrict_o3_irrep",
     "restricted_o3_couplings",

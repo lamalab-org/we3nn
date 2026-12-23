@@ -11,7 +11,8 @@ from e3nn import o3
 from .groups import CyclicGroup, DihedralGroup, FiniteGroup
 from .gspaces import GSpace, no_base_space
 from .nn.field_type import FieldType
-from .embedding import O3Embedding, planar_o3, restrict_o3
+from .embedding import O3Embedding, default_o3, restrict_o3
+from .point_groups import PointGroup
 
 
 def full_harmonic_bandlimit(group: FiniteGroup) -> int:
@@ -20,7 +21,9 @@ def full_harmonic_bandlimit(group: FiniteGroup) -> int:
         return group.n // 2
     if isinstance(group, DihedralGroup):
         return group.n
-    raise TypeError("full harmonic bandlimits are defined only for C_n and D_n")
+    if isinstance(group, PointGroup):
+        return group.full_harmonic_bandlimit
+    raise TypeError("full harmonic bandlimits require a built-in finite group")
 
 
 class CircularHarmonics(nn.Module):
@@ -137,10 +140,11 @@ def circular_harmonics(
 
 
 class RestrictedSphericalHarmonics(nn.Module):
-    """Ordinary e3nn 3D spherical harmonics restricted to C_n or D_n.
+    """Ordinary e3nn 3D spherical harmonics restricted to finite groups.
 
     C_n and D_n are embedded in O(3) by acting on ``(x, y)`` and leaving
-    ``z`` fixed. The numerical harmonics are computed by
+    ``z`` fixed. PointGroup uses its native Cartesian 3D action.
+    The numerical harmonics are computed by
     :func:`e3nn.o3.spherical_harmonics`; this wrapper supplies their exact
     restricted finite-group representation as module metadata.
 
@@ -175,8 +179,6 @@ class RestrictedSphericalHarmonics(nn.Module):
             raise ValueError("supply a group/space")
         self.space = space_or_group if isinstance(space_or_group, GSpace) else no_base_space(space_or_group)
         self.group = self.space.fibergroup
-        if not isinstance(self.group, (CyclicGroup, DihedralGroup)):
-            raise TypeError("restricted spherical harmonics require C_n or D_n")
         if degrees is None:
             degrees = range(full_harmonic_bandlimit(self.group) + 1)
         self.degrees = (int(degrees),) if isinstance(degrees, int) else tuple(map(int, degrees))
@@ -186,7 +188,9 @@ class RestrictedSphericalHarmonics(nn.Module):
             raise ValueError("unsupported spherical-harmonic normalization")
         self.normalize = bool(normalize)
         self.normalization = normalization
-        self.embedding = embedding or planar_o3(self.group)
+        self.embedding = embedding or default_o3(self.group)
+        if self.embedding.group is not self.group:
+            raise ValueError("embedding must belong to the supplied group")
         representations = [restrict_o3(o3.Irrep(degree, (-1) ** degree), self.embedding) for degree in self.degrees]
         valid_bases = {"o3", "finite_irreps"}
         if basis not in valid_bases:
