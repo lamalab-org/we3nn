@@ -1,0 +1,40 @@
+name: Prepare PR versions
+
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, reopened, synchronize, ready_for_review]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: read
+  actions: write
+
+
+# Every run reconciles all open PRs, so replacing an older pending run is safe.
+concurrency:
+  group: prepare-pr-versions
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Always run trusted main code, including for pull_request_target.
+      # PR files are parsed/merged as data and are never executed or installed.
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare versions and request CI on updated branches
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: python .github/scripts/bump_pr_versions.py
