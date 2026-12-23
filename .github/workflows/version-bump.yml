@@ -1,9 +1,9 @@
 name: Prepare PR versions
 
 on:
-  pull_request_target:
-    branches: [main]
-    types: [opened, reopened, synchronize, ready_for_review]
+  workflow_run:
+    workflows: [tests]
+    types: [completed]
   push:
     branches: [main]
   workflow_dispatch:
@@ -21,10 +21,11 @@ concurrency:
 
 jobs:
   prepare:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      # Always run trusted main code, including for pull_request_target.
+      # workflow_run loads this workflow from main; explicitly check out main.
       # PR files are parsed/merged as data and are never executed or installed.
       - uses: actions/checkout@v4
         with:

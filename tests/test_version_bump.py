@@ -130,3 +130,25 @@ def test_rejects_symlinked_version_files(repo, tmp_path):
     with pytest.raises(ValueError, match="regular tracked file"):
         bump.prepare_branch(repo, "main")
     assert external.read_text() == '__version__ = "0.5.0"\n'
+
+
+@pytest.mark.parametrize("already_dispatched", [False, True])
+def test_ci_dispatch_ignores_pr_runs_awaiting_approval(monkeypatch, already_dispatched):
+    from types import SimpleNamespace
+    calls = []
+
+    def fake_run(*args, **kwargs):
+        calls.append(args)
+        if args[:3] == ("gh", "run", "list"):
+            # Unfiltered lists contain the approval-required PR run, which
+            # must not suppress a separate automatic workflow dispatch.
+            filtered = "--event" in args and args[args.index("--event") + 1] == "workflow_dispatch"
+            found = already_dispatched if filtered else True
+            return SimpleNamespace(stdout='[{"databaseId": 123}]' if found else '[]')
+        return SimpleNamespace(stdout="")
+
+    monkeypatch.setenv("GH_REPO", "example/project")
+    monkeypatch.setattr(bump, "run", fake_run)
+    bump.request_tests("feature", "abc123")
+    dispatched = [args for args in calls if args[:3] == ("gh", "workflow", "run")]
+    assert len(dispatched) == (0 if already_dispatched else 1)
