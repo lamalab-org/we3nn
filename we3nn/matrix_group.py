@@ -11,8 +11,7 @@ from .groups import FiniteGroup, GroupElement
 class MatrixFiniteGroup(FiniteGroup):
     """A finite group with deterministic elements and explicit operation tables.
 
-    Despite the historical name from the implementation plan, group elements
-    need not themselves be matrices. User representations are attached with
+    Group elements need not be matrices. User representations are attached with
     :meth:`FiniteGroup.representation`.
     """
 

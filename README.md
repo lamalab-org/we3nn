@@ -1,8 +1,9 @@
 # we3nn
 
-Validated development base: e3nn `0.6.0` and PyTorch `2.13.0`. The finite
-subsystem is parallel to `e3nn.o3`; it does not modify O(3)'s `Irrep`,
-`Irreps`, or `TensorProduct` behavior.
+we3nn provides e3nn-style equivariant neural-network primitives for finite
+planar groups C_n (rotations) and D_n (rotations and reflections), and all 32
+three-dimensional crystallographic point groups. It uses PyTorch and e3nn
+and exposes its finite-group API alongside `e3nn.o3`.
 
 The public API is available directly beside upstream e3nn:
 
@@ -20,13 +21,9 @@ inputs have no metadata and raise an error when wrapped metadata disagrees
 with their declared input representations. Typed inputs propagate typed
 outputs through `WELinear`, `PointActiv`, and tensor products.
 
-The extension applies e3nn's representation approach to finite planar
-groups C_n (rotations) and D_n (rotations and reflections), and all 32
-three-dimensional crystallographic point groups.
-
 The implementation uses real irreducible representations, complete
 intertwiner bases for linear maps, invariant biases, and literal permutation
-regular representations. 
+regular representations.
 
 It also supplies the parts of e3nn's representation algebra needed to build
 nonlinear equivariant models:
@@ -313,29 +310,3 @@ buffer storage. If escnn is unavailable it still reports we3nn and explains
 how to enable the direct comparison. escnn 1.0.x's legacy dependencies do not
 currently build on Python 3.12; Python 3.10 can be used for that optional
 reference environment.
-
-
-## Automatic versioning
-
-The **Prepare PR versions** GitHub Action prepares same-repository PRs into
-`main` with the next patch version, synchronized in `pyproject.toml` and
-`we3nn/__init__.py`. For example, a PR against `0.5.1` gets `0.5.2`. An
-explicitly chosen higher minor or major version is preserved.
-
-The action runs after the tests workflow succeeds and whenever `main`
-advances. It
-merges current `main` into open PR branches, resolves version-number-only
-conflicts, updates the version, and requests the full CI workflow on the
-updated commit. Repeated runs are idempotent. Non-version conflicts and
-inconsistent version declarations stop that PR's preparation for review;
-other PRs continue. After another PR merges, remaining PRs are prepared with
-the next version before they merge.
-
-The action uses `GITHUB_TOKEN` to update PR branches, never `main`, preserving
-main's existing pull-request and update restrictions. Privileged automation
-runs only the trusted script from `main`; PR contents are treated as data.
-Tests run separately with read-only permissions. Fork branches cannot be
-written by this token, so fork contributors must update both version fields
-and bring their branch up to date before merging. Check **Prepare PR
-versions** and the tests on the latest PR commit before merging. The action
-can also be rerun manually. It does not publish to PyPI or create releases.
