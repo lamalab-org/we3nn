@@ -74,8 +74,8 @@ def _copy_coupling_basis(
     ``Hom_G(left x right, output)`` contains an entire orbit under
     ``End_G(output)`` for every representation copy. Consequently, truncating
     an arbitrary Hom basis can select several endomorphism directions for the
-    same copy. We instead work with the transposed embedding maps, remove the
-    images of copies already selected, and take an isometric polar factor.
+    same copy. This algorithm uses the transposed embedding maps, removes the
+    images of copies already selected, and takes an isometric polar factor.
     """
     if multiplicity == 0:
         return full[:0]
