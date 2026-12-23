@@ -16,6 +16,7 @@ from .harmonics import (
     spherical_harmonics,
 )
 from .matrix_group import MatrixFiniteGroup
+from .point_groups import PointGroup, point_group, crystallographic_point_groups
 from .intertwiner import (
     TensorProductRepresentation,
     invariant_basis,
@@ -56,6 +57,9 @@ __all__ = [
     "Irrep",
     "Irreps",
     "MatrixFiniteGroup",
+    "PointGroup",
+    "point_group",
+    "crystallographic_point_groups",
     "MissingRepresentationMetadataWarning",
     "O3Embedding",
     "PointActiv",
