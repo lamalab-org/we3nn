@@ -15,6 +15,7 @@ CATALOG = [
     ("3", "C3", 3), ("-3", "C3i", 6), ("32", "D3", 6), ("3m", "C3v", 6), ("-3m", "D3d", 12),
     ("6", "C6", 6), ("-6", "C3h", 6), ("6/m", "C6h", 12), ("622", "D6", 12),
     ("6mm", "C6v", 12), ("-6m2", "D3h", 12), ("6/mmm", "D6h", 24),
+    ("23", "T", 12), ("m-3", "Th", 24), ("432", "O", 24), ("-43m", "Td", 24), ("m-3m", "Oh", 48),
 ]
 
 
@@ -79,3 +80,26 @@ def test_spatial_actions_distinguish_abstractly_isomorphic_groups():
         inversion = next(g for g in group if torch.allclose(group.standard_representation(g), -torch.eye(3, dtype=torch.float64)))
         for rep in group.irreps():
             torch.testing.assert_close(rep(inversion), (-1)**rep.id[-1] * torch.eye(rep.size, dtype=torch.float64))
+
+
+def test_cubic_actions_preserve_polyhedra():
+    tetrahedron = torch.tensor([[1., 1., 1.], [1., -1., -1.], [-1., 1., -1.], [-1., -1., 1.]], dtype=torch.float64)
+    cube = torch.tensor(list(itertools.product((-1., 1.), repeat=3)), dtype=torch.float64)
+    for name, vertices in (("T", tetrahedron), ("Td", tetrahedron), ("O", cube), ("Oh", cube)):
+        group = point_group(name)
+        for g in group:
+            transformed = vertices @ group.standard_representation(g).T
+            assert torch.cdist(transformed, vertices).min(dim=1).values.max() < 1e-12
+            if name in ("T", "O"):
+                assert torch.linalg.det(group.standard_representation(g)) > 0
+
+
+@pytest.mark.parametrize("name", ["T", "Th", "O", "Td", "Oh"])
+def test_cubic_tensor_products_reconstruct_characters(name):
+    group = point_group(name)
+    for left, right in itertools.product(group.irreps(), repeat=2):
+        decomposition = group.tensor_product(left, right)
+        assert all(multiplicity > 0 for multiplicity, _ in decomposition)
+        for g in group:
+            actual = sum(mul * group.irrep(*irrep_id).character(g) for mul, irrep_id in decomposition)
+            assert actual == pytest.approx(left.character(g) * right.character(g), abs=1e-12)

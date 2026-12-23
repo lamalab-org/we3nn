@@ -23,10 +23,12 @@ _SYMBOLS = {
     "3": "C3", "-3": "C3i", "32": "D3", "3m": "C3v", "-3m": "D3d",
     "6": "C6", "-6": "C3h", "6/m": "C6h", "622": "D6",
     "6mm": "C6v", "-6m2": "D3h", "6/mmm": "D6h",
+    "23": "T", "m-3": "Th", "432": "O", "-43m": "Td", "m-3m": "Oh",
 }
 _CENTROSYMMETRIC = {
     "Ci": "C1", "C2h": "C2", "D2h": "D2", "C4h": "C4",
     "D4h": "D4", "C3i": "C3", "D3d": "D3", "C6h": "C6", "D6h": "D6",
+    "Th": "T", "Oh": "O",
 }
 
 
@@ -86,6 +88,44 @@ def _axial_data(name):
     return matrices, specs, generators, abstract.trivial_id
 
 
+def _cubic_data(name):
+    # Signed coordinate permutations preserve the cube. T and Td preserve
+    # the tetrahedron with vertices (1,1,1), (1,-1,-1), (-1,1,-1), (-1,-1,1).
+    cycle = torch.tensor([[0., 0., 1.], [1., 0., 0.], [0., 1., 0.]], dtype=torch.float64)
+    twofold = torch.diag(torch.tensor([1., -1., -1.], dtype=torch.float64))
+    generators = [cycle, twofold]
+    if name == "O":
+        generators.append(_rotation(4))
+    elif name == "Td":
+        generators.append(torch.tensor([[0., 1., 0.], [1., 0., 0.], [0., 0., 1.]], dtype=torch.float64))
+    matrices = [torch.eye(3, dtype=torch.float64)]
+    indices = {_key(matrices[0]): 0}
+    for matrix in matrices:
+        for generator in generators:
+            product = matrix @ generator
+            key = _key(product)
+            if key not in indices:
+                indices[key] = len(matrices)
+                matrices.append(product)
+    # The traceless diagonal quadratics form a 2D real irrep (complex type
+    # for T). Coordinate-permutation parity supplies the second 1D irrep
+    # of O/Td and twists the Cartesian vector into the other 3D irrep.
+    basis = torch.tensor([[1 / math.sqrt(2), 1 / math.sqrt(6)],
+                          [-1 / math.sqrt(2), 1 / math.sqrt(6)],
+                          [0., -2 / math.sqrt(6)]], dtype=torch.float64)
+    signs = [round(float(torch.linalg.det(matrix.square()))) for matrix in matrices]
+    specs = [((0,), False, [torch.ones(1, 1, dtype=torch.float64) for _ in matrices])]
+    if name != "T":
+        specs.append(((1,), False, [torch.tensor([[sign]], dtype=torch.float64) for sign in signs]))
+    specs.extend([
+        ((2,), name == "T", [basis.T @ matrix.square() @ basis for matrix in matrices]),
+        ((3,), False, matrices),
+    ])
+    if name != "T":
+        specs.append(((4,), False, [sign * matrix for sign, matrix in zip(signs, matrices)]))
+    return matrices, specs, [indices[_key(g)] for g in generators], (0,)
+
+
 class PointGroup(MatrixFiniteGroup):
     """A 3D crystallographic point group, selected by HM or Schoenflies symbol.
 
@@ -110,6 +150,8 @@ class PointGroup(MatrixFiniteGroup):
             ]
             generators = [g.value for g in base.generators] + [base.order()]
             trivial_id = (*base.trivial_id, 0)
+        elif name in ("T", "Td", "O"):
+            matrices, specs, generators, trivial_id = _cubic_data(name)
         else:
             matrices, specs, generators, trivial_id = _axial_data(name)
         indices = {_key(matrix): i for i, matrix in enumerate(matrices)}
