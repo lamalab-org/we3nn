@@ -1,0 +1,59 @@
+site_name: we3nn
+site_description: Point-group equivariant neural networks in PyTorch
+site_url: https://lamalab-org.github.io/we3nn/
+repo_url: https://github.com/lamalab-org/we3nn
+repo_name: lamalab-org/we3nn
+edit_uri: edit/main/docs/
+theme:
+  name: material
+  font: false
+  palette:
+    - scheme: default
+      primary: blue grey
+      accent: red
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - scheme: slate
+      primary: blue grey
+      accent: red
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  features:
+    - navigation.sections
+    - navigation.footer
+    - content.code.copy
+    - search.suggest
+plugins:
+  - search
+markdown_extensions:
+  - admonition
+  - attr_list
+  - pymdownx.highlight
+  - pymdownx.superfences
+  - pymdownx.arithmatex:
+      generic: true
+extra_javascript:
+  - assets/mathjax-config.js
+  - https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js
+extra_css:
+  - stylesheets/extra.css
+nav:
+  - Overview: index.md
+  - Getting started: getting-started.md
+  - Concepts: concepts.md
+  - User guide:
+      - Groups and representations: groups.md
+      - Harmonics: harmonics.md
+      - Tensor products: tensor-products.md
+      - Message passing: message-passing.md
+      - Performance: performance.md
+  - API guide: api.md
+  - Development: development.md
+  - Citation and credits: citing.md
+validation:
+  links:
+    not_found: warn
+    anchors: warn
+    unrecognized_links: warn
