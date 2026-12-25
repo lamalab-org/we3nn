@@ -1,0 +1,6 @@
+:root { --md-primary-fg-color: #223247; --md-accent-fg-color: #db2939; }
+.md-header { background: #101721; }
+.md-typeset h1, .md-typeset h2 { font-weight: 650; letter-spacing: -.025em; }
+.md-typeset .brand { display: block; width: min(100%, 360px); margin: 0 auto 1.6rem; border-radius: 12px; }
+.md-typeset a { text-underline-offset: .15em; }
+.md-typeset table:not([class]) { font-size: .75rem; }
