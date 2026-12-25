@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use we3nn in your research, please cite the paper below."
+title: we3nn
+type: software
+license: MIT
+repository-code: https://github.com/lamalab-org/we3nn
+url: https://lamalab-org.github.io/we3nn/
+authors:
+  - name: we3nn contributors
+preferred-citation:
+  type: article
+  title: "WallpaperNet: A General Blueprint for Wallpaper-Group-Equivariant Graph Neural Networks"
+  authors:
+    - family-names: Fedorov
+      given-names: Rostislav
+    - family-names: Martins
+      given-names: Lilliana Flòrido
+    - family-names: Jablonka
+      given-names: Kevin Maik
+    - family-names: "Gryn'ova"
+      given-names: Ganna
+  year: 2026
+  journal: arXiv
+  url: https://arxiv.org/abs/2611.39891
