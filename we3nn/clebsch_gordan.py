@@ -24,9 +24,10 @@ def clebsch_gordan(
 
     ``C(rho_l(g)x, rho_r(g)y) = rho_o(g) C(x, y)``.
 
-    For three irreps, the leading dimension counts output copies. If any
-    argument is a general representation, it counts all independent real
-    maps. Use ``finite_group_couplings`` for the full basis in either case.
+    When both inputs and the output are ``Irrep`` objects, the leading
+    dimension counts occurrences of the output irrep in the product.
+    Otherwise it counts all independent real equivariant bilinear maps.
+    Use ``finite_group_couplings`` for the full basis in either case.
     Neural layers construct their maps independently of this helper.
     """
     if left.group is not right.group or left.group is not output.group:
