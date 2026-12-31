@@ -57,9 +57,10 @@ ordinary `torch.nn.Sequential`.
 ## Angular evaluators
 
 ```text
-CircularHarmonics(group, max_frequency=None, ...)
-RestrictedSphericalHarmonics(group, degrees=None, *, normalize=True,
-                            normalization="component", basis="o3", ...)
+CircularHarmonics(space_or_group, max_frequency=None, normalization="component")
+RestrictedSphericalHarmonics(space_or_group=None, degrees=None, *,
+                            group=None, ls=None, normalize=True,
+                            normalization="component", embedding=None, basis="o3")
 ```
 
 Circular input is an angle tensor `(...)`; spherical input is `(..., 3)`.
@@ -82,7 +83,7 @@ SphericalKernelTensorProduct(rep_in, rep_filter, rep_out, *,
 ```
 
 `TensorProduct` and `FullyConnectedTensorProduct` evaluate
-`module(x, y, weights=None)`. The internal-weight default learns parameters;
+`module(x, y, weight=None)`. The internal-weight default learns parameters;
 external weights have final dimension `.weight_numel`.
 `FullTensorProduct` produces unprojected product coordinates without weights.
 
@@ -101,14 +102,14 @@ mode. See [wiring and weight layouts](tensor-products.md).
 | --- | --- |
 | `intertwiner_basis(rep_in, rep_out)` | Basis of equivariant linear maps; shape `(paths, out_dim, in_dim)`. |
 | `invariant_basis(rep)` | Basis for vectors fixed by every group operation. |
-| `clebsch_gordan(left, right, output)` | Irrep-copy coupling tensors. |
+| `clebsch_gordan(left, right, output)` | One projection per output copy for three irreps. Otherwise returns the full real intertwiner basis. |
 | `tensor_product_multiplicity(left, right, output)` | Number of output-irrep copies. |
-| `finite_group_couplings(left, right, output)` | Complete real bilinear coupling space. |
+| `finite_group_couplings(left, right, output)` | Basis of all real equivariant bilinear maps. |
 | `tensor_product_representation(left, right)` | Representation on product coordinates. |
 | `subspace_distance`, `subspace_diagnostics` | Compare numerical subspaces without relying on basis signs/order. |
 
-The distinction between multiplicity and real Hom-space dimension is
-explained in [concepts](concepts.md#tensor-products-produce-new-feature-types).
+See [how layers construct their maps](concepts.md#tensor-products-produce-new-feature-types)
+and [why a single copy can admit two maps](tensor-products.md#multiple-real-maps-for-one-output-copy).
 
 ## Graph utilities
 

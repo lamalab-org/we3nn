@@ -1,8 +1,8 @@
 # D6 message-trunk benchmark
 
 `linear_vs_escnn.py` builds a four-linear, three-ReLU regular-representation
-trunk. It uses a 2048-edge batch, 16 scalar input
-channels, 32 hidden channels, float32 CPU tensors, and one PyTorch thread.
+trunk. It uses a 2048-edge batch, 50 scalar inputs and two planar vectors per edge
+(54 coordinates), 16 hidden regular fields (192 coordinates), float32 CPU tensors, and one PyTorch thread.
 
 Reference run on Apple Silicon with PyTorch 2.13.0 and escnn 1.0.11:
 
@@ -25,6 +25,7 @@ The reported we3nn storage includes version-invalidated expanded operators
 cached during `no_grad()` inference. Training remains fully differentiable
 and expands directly from the minimal learnable intertwiner coefficients.
 
-`finite_ops.py` additionally benchmarks construction, forward, and backward
-for 1/4/16 D6 regular-field linear maps plus E1 x E1 and regular x E1 tensor
-products. It also reports learnable parameter counts and tensor storage.
+`finite_ops.py` measures construction and forward time for 1, 4 and 16 D6
+regular-field linear maps and for two tensor products (E1 × E1 and regular × E1).
+Only the linear benchmark times a combined forward and backward step.
+Both report learnable parameter counts and tensor storage.
