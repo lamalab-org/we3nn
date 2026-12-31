@@ -135,12 +135,12 @@ for G, expected in [(group.CyclicGroup(6), 2), (group.DihedralGroup(6), 1)]:
     assert layer.weight_numel == expected
 ```
 
-For three irreps, the optional `clebsch_gordan` helper selects one
-normalized projection per output copy. If any argument is a general
-representation, it returns the full intertwiner basis. In both cases
-the last three dimensions are `(output_dim, left_dim, right_dim)`.
-Use `layer.weight_numel` to size an external weight network, especially
-with repeated fields or restricted wiring.
+The vector occurs once in each product, so `clebsch_gordan` returns one
+map in both cases. The number of independent weights differs. Under
+$C_6$ the layer can learn $a s v + b s Jv$. Under $D_6$ only $a s v$
+is allowed. If a radial network supplies the weights, its final layer
+therefore needs two outputs for this $C_6$ example and one for $D_6$.
+Use `layer.weight_numel` for this width.
 
 ## Checkpoints
 

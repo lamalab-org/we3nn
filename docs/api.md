@@ -102,11 +102,15 @@ mode. See [wiring and weight layouts](tensor-products.md).
 | --- | --- |
 | `intertwiner_basis(rep_in, rep_out)` | Basis of equivariant linear maps; shape `(paths, out_dim, in_dim)`. |
 | `invariant_basis(rep)` | Basis for vectors fixed by every group operation. |
-| `clebsch_gordan(left, right, output)` | One projection per output copy for three irreps. Otherwise returns the full real intertwiner basis. |
+| `clebsch_gordan(left, right, output)` | When both inputs and the output are `Irrep` objects, returns one normalized map for each occurrence of the output irrep in the product. Otherwise returns a basis of all equivariant bilinear maps. |
 | `tensor_product_multiplicity(left, right, output)` | Number of output-irrep copies. |
 | `finite_group_couplings(left, right, output)` | Basis of all real equivariant bilinear maps. |
 | `tensor_product_representation(left, right)` | Representation on product coordinates. |
 | `subspace_distance`, `subspace_diagnostics` | Compare numerical subspaces without relying on basis signs/order. |
+
+Both `clebsch_gordan` and `finite_group_couplings` return tensors of shape
+`(number_of_maps, output_dim, left_dim, right_dim)`. Each slice along the
+first axis describes one map from the two input fields to the output field.
 
 See [how layers construct their maps](concepts.md#tensor-products-produce-new-feature-types)
 and [why a single copy can admit two maps](tensor-products.md#multiple-real-maps-for-one-output-copy).

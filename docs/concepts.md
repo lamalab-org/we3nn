@@ -52,16 +52,12 @@ Here $C_p$ denotes a basis map. The default fully connected product learns
 one coefficient per independent real equivariant bilinear map for each
 field triple. Explicit instructions can restrict this set.
 
-The layers construct these maps directly from the finite group. They do
-not call the public `clebsch_gordan` helper or use a table of O(3)
-Clebsch–Gordan coefficients. The construction depends on the fields.
-
 - **Regular field present.** The layer exploits the permutation action to
   reconstruct the map from its values at the identity coordinate.
-- **Three irreps.** The layer averages elementary tensors over the group
+- **Both inputs and the output are irreps.** The layer averages elementary tensors over the group
   (Reynolds projection), then uses an SVD to extract an orthonormal basis
   of the invariant span.
-- **Other field triples.** The layer solves the linear equivariance
+- **Remaining cases.** The layer solves the linear equivariance
   constraints from the product representation to the output by computing
   a null space. This includes restricted O(3) filters without regular fields.
 
