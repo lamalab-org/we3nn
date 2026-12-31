@@ -38,8 +38,9 @@ quantities may determine these weights if equivariance is to be preserved.
 
 ## Kernel bases
 
-`KernelTensorProduct(features, filter_features, reduced_weights)` separates
-fixed equivariant couplings from learnable coefficients. Its
+Construct `kernel = group.nn.KernelTensorProduct(rep_in, rep_filter, rep_out)`.
+Call `kernel(features, filter_features, reduced_weights)` with the sampled
+features and invariant coefficients. Its
 `sample_kernel_basis(filter_features)` returns
 `(..., weight_numel, output_dim, input_dim)`.
 
@@ -48,7 +49,8 @@ evaluator. Its `forward_from_points(features, points, reduced_weights)`
 evaluates the harmonics and contracts the kernel directly. Its
 `sample_kernel_basis(points)` instead expands each matrix-valued basis
 function. See the runnable [message-passing tutorial](message-passing.md).
-Sampling a full basis is useful for inspection but can consume much more
+Point evaluation requires an attached harmonic evaluator. Sampling the basis
+requires weighted blocks throughout. Sampling a full basis is useful for inspection but can consume much more
 memory than directly evaluating messages.
 
 ## Connection modes
@@ -112,15 +114,33 @@ automatic chunks retains its established output/left/right/coupling ordering.
 with `block_instructions`. For automatically grouped products, the exposed
 `instructions` sequence is lazy: avoid materializing it for large field counts.
 
-## Multiplicity versus real coupling dimension
+## Multiple real maps for one output copy
 
-`clebsch_gordan(left, right, output)` returns tensors with shape
-`(multiplicity, output_dim, left_dim, right_dim)`. For irreps, its leading
-axis counts representation copies, as does `tensor_product_multiplicity`.
-`finite_group_couplings` instead spans every independent real Hom-space path.
-For a complex-type real irrep, one representation copy contributes two real
-endomorphism directions. Neural tensor-product modules include those extra
-directions automatically.
+Consider a scalar $s$ and a planar vector $v$ under sixfold rotations.
+The product contains one vector copy. Two independent maps are allowed,
+$sv$ and $sJv$, where $J$ rotates a vector by 90 degrees. Both commute
+with all six rotations. Adding a reflection rules out the second map
+because a reflection reverses the sense of rotation.
+
+```python
+from we3nn import group
+
+for G, expected in [(group.CyclicGroup(6), 2), (group.DihedralGroup(6), 1)]:
+    scalar, vector = G.trivial_repr, G.standard_representation
+    assert group.tensor_product_multiplicity(scalar, vector, vector) == 1
+    assert group.clebsch_gordan(scalar, vector, vector).shape == (1, 2, 1, 2)
+    maps = group.finite_group_couplings(scalar, vector, vector)
+    assert maps.shape == (expected, 2, 1, 2)
+    layer = group.nn.TensorProduct(scalar, vector, vector)
+    assert layer.weight_numel == expected
+```
+
+For three irreps, the optional `clebsch_gordan` helper selects one
+normalized projection per output copy. If any argument is a general
+representation, it returns the full intertwiner basis. In both cases
+the last three dimensions are `(output_dim, left_dim, right_dim)`.
+Use `layer.weight_numel` to size an external weight network, especially
+with repeated fields or restricted wiring.
 
 ## Checkpoints
 

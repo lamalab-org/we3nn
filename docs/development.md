@@ -60,7 +60,7 @@ python -m mkdocs build --strict
 python -m mkdocs serve
 ```
 
-All fenced Python examples in the README and documentation are executable.
+The checker executes Python fences in the README and top-level `docs/*.md` files.
 The checker runs blocks in page order with a fresh namespace for each page.
 Use `text` fences for signatures and pseudocode. Keep code examples small,
 self-contained, and deterministic.

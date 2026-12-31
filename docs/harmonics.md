@@ -20,8 +20,8 @@ assert values.shape == (16, angular.out_type.size)
 
 Without an explicit cutoff, the full finite-group defaults are
 $L(C_n)=\lfloor n/2\rfloor$ and $L(D_n)=n$. Frequencies run from zero through
-that cutoff. These defaults provide irrep coverage, not a task-specific
-accuracy optimum.
+that cutoff. The evaluator accepts integer cutoffs from zero through the
+group default and returns `2 * max_frequency + 1` coordinates.
 
 ## Restricted spherical harmonics
 
@@ -60,11 +60,13 @@ irrep coordinates, retaining all multiplicities. It does not discard
 nontrivial irreps or project onto invariant features only. Different valid
 bases may differ in signs, ordering, and rotations among equivalent copies.
 
-Omitting `degrees` selects the smallest full band containing every real
-irrep (`0` through `9` for `Oh`). Explicit low degrees are often substantially
-cheaper and should be selected using validation on your task. Learnable
-finite-group kernels still use all coupling paths allowed by those selected
-representations.
+For a crystallographic point group in its native embedding, omitting
+`degrees` selects the smallest full band containing every real irrep
+(`0` through `9` for `Oh`). Planar groups use the cutoffs above. A custom
+embedding does not change the default cutoff. An integer such as `degrees=2`
+selects that degree alone. Use `[0, 1, 2]` for the whole band. Explicit low degrees are often substantially
+cheaper and should be selected using validation on your task. The default fully connected kernel includes all real equivariant maps
+for the selected representations.
 
 See [message passing](message-passing.md) for a radial network coupled to
 these angular features.

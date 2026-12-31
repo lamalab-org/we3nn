@@ -49,8 +49,8 @@ parameterized linear map:
 | --- | --- |
 | `dense` (default) | Expand the global dense operator; cache it during no-gradient inference. |
 | `direct` | Contract reduced weights with representation structure without expanding a global weight matrix. |
-| `auto` | Use direct execution only if every representation pair supports a favored path. |
-| `auto_hybrid` | Select direct or pair-local dense execution separately for each representation pair. |
+| `auto` | Use direct execution when gradients are enabled and all pairs favor it. Otherwise use dense execution. |
+| `auto_hybrid` | Mix direct and pair-local dense execution. Use global dense execution if no pair favors direct. |
 
 Benchmark the strategies with your actual shapes; `direct` is not guaranteed
 to be faster. `backend="structured"` or `"generic"` controls basis
@@ -83,8 +83,8 @@ python benchmarks/finite_ops.py
 python benchmarks/linear_vs_escnn.py
 ```
 
-The first covers finite-group operation construction and forward/backward
-execution. The second compares a D6 regular-representation trunk with escnn
+The first measures construction and forward passes for linear layers and
+tensor products. It also times a forward and backward step for linear layers. The second compares a D6 regular-representation trunk with escnn
 when the optional reference dependency is installed. It measures latency and
 persistent parameter/buffer storage; Python allocation statistics are not a
 substitute for tensor-device peak memory. See the

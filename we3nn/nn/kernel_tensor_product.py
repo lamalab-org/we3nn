@@ -222,9 +222,8 @@ class SphericalKernelTensorProduct(KernelTensorProduct):
     A restricted filter ``FieldType`` is also accepted for compatibility with
     callers which evaluate the harmonics separately.
 
-    Couplings always span the full finite-group Hom space. O(3) Wigner
-    coefficients therefore describe an inherited subspace but never truncate
-    subgroup-only paths.
+    The default fully connected kernel spans the finite-group Hom space.
+    Explicit block instructions may restrict the maps or channel wiring.
 
     :meth:`forward_from_points` evaluates the owned e3nn spherical harmonics
     at 3D ``points`` and combines them with input features and reduced radial

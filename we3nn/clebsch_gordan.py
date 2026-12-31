@@ -17,18 +17,17 @@ def clebsch_gordan(
     *,
     method: str = "auto",
 ) -> torch.Tensor:
-    """Return an orthonormal basis of equivariant bilinear couplings.
+    """Return normalized equivariant bilinear maps.
 
-    The result has shape ``(multiplicity, output.size, left.size, right.size)`` and
+    The result has shape ``(paths, output.size, left.size, right.size)`` and
     satisfies, for every path ``C`` and group element ``g``,
 
     ``C(rho_l(g)x, rho_r(g)y) = rho_o(g) C(x, y)``.
 
-    The leading dimension counts representation copies, matching escnn's CG
-    convention. For complex-type real C_n irreps, the full real Hom space also
-    contains postcomposition by the two-dimensional endomorphism algebra;
-    tensor-product modules expand those extra real weight directions
-    internally while this public CG API reports coupling multiplicity.
+    For three irreps, the leading dimension counts output copies. If any
+    argument is a general representation, it counts all independent real
+    maps. Use ``finite_group_couplings`` for the full basis in either case.
+    Neural layers construct their maps independently of this helper.
     """
     if left.group is not right.group or left.group is not output.group:
         raise ValueError("all irreps must belong to the same group instance")
@@ -143,7 +142,7 @@ def _invariant_tensor_basis(
 ) -> torch.Tensor:
     """Orthonormal invariant tensors with axes ``(output, left, right)``.
 
-    This generic routine is only used for irreps (dimensions at most two).
+    Built-in real irreps have dimension at most three.
     Tensor-product modules use analytic paths whenever a regular
     representation is present, avoiding a large Reynolds projector.
     """
@@ -189,7 +188,7 @@ def tensor_product_multiplicity(
 
 
 def coupling_dimension(left: Representation, right: Representation, output: Representation) -> int:
-    """Backward-compatible alias for the number of CG copy representatives."""
+    """Leading dimension of ``clebsch_gordan`` for the supplied representations."""
     return int(clebsch_gordan(left, right, output).shape[0])
 
 
