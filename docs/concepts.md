@@ -48,16 +48,26 @@ Bilinear coupling tensors obey
 
 $$C_p(\rho_1(g)x\otimes\rho_2(g)y)=\rho_o(g)C_p(x\otimes y).$$
 
-A tensor product learns a combination of these maps. The neural modules
-use the **complete real finite-group intertwiner space**. Restricting an
-O(3) coupling supplies valid paths, but can miss additional paths allowed
-by the smaller finite group.
+Here $C_p$ denotes a basis map. The default fully connected product learns
+one coefficient per independent real equivariant bilinear map for each
+field triple. Explicit instructions can restrict this set.
 
-Over the reals, irrep multiplicity and intertwiner dimension can differ.
-For a complex-type real irrep, a single output copy admits two independent
-real endomorphism directions. `clebsch_gordan` reports representation-copy
-couplings; `finite_group_couplings` reports every real Hom-space path.
-See [tensor products](tensor-products.md) for shapes and wiring.
+The layers construct these maps directly from the finite group. They do
+not call the public `clebsch_gordan` helper or use a table of O(3)
+Clebsch–Gordan coefficients. The construction depends on the fields.
+
+- **Regular field present.** The layer exploits the permutation action to
+  reconstruct the map from its values at the identity coordinate.
+- **Three irreps.** The layer averages elementary tensors over the group
+  (Reynolds projection), then uses an SVD to extract an orthonormal basis
+  of the invariant span.
+- **Other field triples.** The layer solves the linear equivariance
+  constraints from the product representation to the output by computing
+  a null space. This includes restricted O(3) filters without regular fields.
+
+A separate utility, `restricted_o3_couplings`, uses e3nn's Wigner 3j
+tensors to inspect the inherited O(3) paths. A finite group can allow
+additional maps. See [the worked example](tensor-products.md#multiple-real-maps-for-one-output-copy).
 
 ## Harmonics connect geometry to features
 

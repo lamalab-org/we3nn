@@ -6,6 +6,10 @@ features, and source-node fields:
 $$m_{ij}=\sum_p w_p(\lVert r_{ij}\rVert)\,C_p(x_j\otimes Y(r_{ij})),
 \qquad x'_i=\sum_{j\in\mathcal N(i)}m_{ij}.$$
 
+Here $C_p$ is a finite-group intertwiner. The kernel constructs the maps
+from the feature and harmonic representations. The radial network learns
+the scalar weights $w_p$.
+
 The example below builds directed edges for a small complete graph and
 predicts vector messages under `D4h`. It needs no graph-library dependency.
 

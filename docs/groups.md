@@ -30,21 +30,21 @@ embedding = group.point_group_o3(G)
 ```
 
 Each group supplies elements, generators, multiplication and inverses, a
-regular representation, and a complete catalog of real irreps. The existing
-linear layers, Clebsch–Gordan coefficients, tensor products and spherical
-kernel layers accept these representations. Use `G.irrep_ids()` to discover
+regular representation, and a complete catalog of real irreps. Use these
+representations with `WELinear`, tensor products and spherical kernels. Use `G.irrep_ids()` to discover
 IDs and `G.irrep(*irrep_id)` to select an irrep. Axial groups reuse the IDs of
-their abstract cyclic/dihedral models. Cubic IDs are `(0,)` for the trivial
+their abstract cyclic/dihedral models. For `T`, `O` and `Td`, the IDs are `(0,)` for the trivial
 irrep, `(2,)` for traceless diagonal quadratics and `(3,)` for Cartesian
 vectors; `O` and `Td` also have `(1,)` for coordinate-permutation parity and
 `(4,)` for its vector twist. Centrosymmetric extensions append a parity bit:
 `0` means even under inversion and `1` means odd. Complex-type real irreps
 of `T`, `Th` and cyclic models retain their two-dimensional endomorphism
-metadata.
+metadata. In `Oh`, the polar vector has ID `(3, 1)` and the axial vector
+has ID `(3, 0)`.
 
 Coordinates are orthonormal Cartesian coordinates, with the principal axis
-along z and secondary twofold axes along x. `Cs` reflects z; vertical mirrors
-reflect y. Cubic groups use coordinate-axis rotations; `T` and `Td` preserve
+along z and secondary twofold axes along x. `Cs` reverses z.
+The vertical mirror generator in $C_{nv}$ reverses y. Cubic groups use coordinate-axis rotations; `T` and `Td` preserve
 the tetrahedron with vertices `(1,1,1)`, `(1,-1,-1)`, `(-1,1,-1)`, `(-1,-1,1)`.
 These are fixed representative orientations, not space-group setting or
 fractional-coordinate conversions. The API covers point groups; it does not
